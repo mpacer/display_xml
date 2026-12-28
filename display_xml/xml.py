@@ -41,7 +41,7 @@ class XML:
             template = self.HTML_TEMPLATE
         
         if isinstance(in_obj, (str, bytes)):
-            self.xml = et.fromstring(in_obj, parser=no_blank_parser)
+            self.xml = et.fromstring(in_obj, parser=no_blank_parser) if in_obj.strip() else None
         elif isinstance(in_obj, et._ElementTree):
             self.xml = in_obj.getroot()
         elif isinstance(in_obj, et._Element):
@@ -52,7 +52,7 @@ class XML:
                             "str, bytes, lxml.etree._ElementTree, or "
                             "lxml.etree._Element.")
         
-        self.text = et.tostring(self.xml, pretty_print=True)
+        self.text = et.tostring(self.xml, pretty_print=True) if self.xml is not None else b''
         self.style = style
         self.formatter = HtmlFormatter(style=self.style)
         self.uuid_class = "a"+str(self.uuid)
@@ -105,6 +105,8 @@ class XML:
         return uuid4()
 
     def _repr_html_(self):
+        if self.xml is None:
+            return ''
         content = highlight(self.text, XmlLexer(), self.formatter)
         return self.template.format(uuid_class=self.uuid_class,
                                     style_css=self.style_css,
